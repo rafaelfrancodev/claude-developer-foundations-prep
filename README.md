@@ -8,6 +8,14 @@ Full course materials extracted from the Skilljar prep course (5 modules).
 - [Module 4: Production Engineering, Evals & Security](module-4-production-engineering-evals-security/README.md) — 23 screens
 - [Module 5: Accelerators & IP Contribution](module-5-accelerators-ip-contribution/README.md) — 25 screens
 
+## Key concepts to keep in mind for every question
+
+- LLMs are non-deterministic. Prefer deterministic, coded workflows over agentic ones whenever possible — reserve LLM calls for steps that genuinely require reasoning or judgment.
+- To improve an agent, always analyze its traces and outputs before optimizing. Switching to a bigger model is almost never the fix — context management usually is.
+- Cost optimization matters: use the smallest model that passes the eval, keep system prompts minimal, and load skills on-demand rather than bloating context.
+- Use the Batch API for offline workloads where a response within hours is fine; use sync/async for anything time-sensitive.
+- Share context via Project-level files (skills, CLAUDE.md, committed to the repo) for team collaboration, and User-level (`~/.claude`) for personal customization.
+
 ## Exam prep materials
 
 - [practice-exam-quiz.md](practice-exam-quiz.md) — 100 questions (20 per module), each tagged with its exam domain.
