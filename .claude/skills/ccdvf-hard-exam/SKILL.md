@@ -18,16 +18,17 @@ the file.
 
 ## Step 1 — Set up the run
 
-Ask with **one** `AskUserQuestion` call containing these two questions (skip whichever
-the user's opening message already answered):
+Ask with **one** `AskUserQuestion` call (skip it if the user's opening message already
+answered):
 
 1. **Header `Run mode`** — options:
    - `Full 53, timed (Recommended)` — 120 minutes, the realistic run.
    - `Full 53, untimed` — same items, no clock.
    - `Half now (Q1–27)` — split across two sittings.
    - `Short set (15 items)` — a temperature check, not a verdict.
-2. **Header `Feedback`** — options: `After each question (Recommended)`,
-   `Only at the end (exam simulation)`.
+
+Do **not** ask about feedback timing: every answer is graded and explained (Step 4)
+before the next question, always.
 
 For timed runs, capture the start time with `date '+%H:%M:%S'` and tell the user the
 budget: ~2¼ minutes per item. Do not block on the clock — just report pace at
@@ -79,26 +80,44 @@ recommended option and never hint at the answer in the label or description.
 
 Example for an item whose key is `B, D`: `A, D` / `B, C` / `B, D` / `C, E`.
 
-## Step 4 — Grade and explain
+## Step 4 — Grade and explain (after **every** answer, before the next question)
 
-Read the `**QN: X** · *Domain N — ...*` key line for that item, then respond:
+Read the `**QN: X** · *Domain N — ...*` key line for that item, then grade. The feedback
+is written in **Portuguese (pt-BR)**, keeping technical terms in English (`tool_use`,
+`stop_reason`, `prompt caching`, `system prompt`, `MCP server`, `subagent`, `batch API`,
+`extended thinking`, etc. — never translate them). Keep it short.
 
-- **Correct:** `✅ Correct — B` plus one sentence of reinforcement from the key and the
-  domain tag. 2–3 lines, no more.
-- **Wrong:** `❌ Not quite — the answer is B` then:
-  - 2–3 sentences from the answer key explaining *why* B is right (paraphrase or quote
-    the key — don't pad it with your own theory),
-  - one sentence on why their pick fails. On this form the distractors are adjacent true
-    facts applied to the wrong problem — name the mismatch, since that is the exact
-    trap the real exam sets,
-  - the domain tag, so the miss lands in the right bucket.
-- On a `Select TWO` item where they got one of the two letters right, say so — near miss,
-  not a blank.
+- **Correct** — green check icon:
 
-Then go straight to the next question. No "shall I continue?" between items.
+  ```
+  ✅ **Correta — B**
+  <1–2 frases curtas, a partir da answer key, dizendo por que B está certa.>
+  *Domain N — <nome>*
+  ```
 
-If the user chose "Only at the end", record the answer, reply with one line
-(`Recorded. Q8 of 53 →`), and give all feedback in Step 6.
+- **Wrong** — red close icon:
+
+  ```
+  ❌ **Errada — você marcou C; a correta é B**
+  <1–2 frases curtas, a partir da answer key, dizendo por que B está certa.>
+  <1 frase dizendo por que C falha — nesta prova os distractors são fatos verdadeiros
+  aplicados ao problema errado; nomeie esse mismatch.>
+  *Domain N — <nome>*
+  ```
+
+- On a `Select TWO` item where they got one of the two letters right, add
+  `Quase — você acertou a <letra>.` (still graded as wrong).
+- A `skip` gets `❌ **Sem resposta — a correta é B**` plus the same short explanation.
+
+Explanations come from the answer key (paraphrased into pt-BR) — don't pad them with
+your own theory.
+
+The feedback must land **before** the next question. Print it, then in the same turn
+print the next item and call `AskUserQuestion`. Because the question dialog can cover
+earlier text, also put a one-line copy of the verdict at the start of the next
+`AskUserQuestion`'s `question` field, e.g.
+`✅ Q7: Correta (B). — <stem da Q8>` or `❌ Q7: Errada (você: C · correta: B). — <stem>`.
+No "shall I continue?" between items.
 
 ## Step 5 — Track and checkpoint
 
@@ -161,7 +180,8 @@ End with a compact report:
   paraphrasing them ruins the item.
 - Never grade leniently. A pair answer is right only if both letters match. An
   unanswered item scores as wrong.
-- One item per `AskUserQuestion` call — feedback has to land before the next question.
+- One item per `AskUserQuestion` call — feedback (✅/❌ + short pt-BR explanation) has to
+  land after every answer, before the next question. Never batch feedback to the end.
 - Ask items in file order (Q1 → Q53) unless the user asked for a random subset; the form
   interleaves domains deliberately.
 - If the user argues a graded answer, re-read the answer-key line and either concede (if
