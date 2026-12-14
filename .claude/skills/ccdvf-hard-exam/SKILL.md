@@ -59,8 +59,9 @@ stem — reproduce it verbatim. Domain tags appear **only** in the answer key.
 For each item, in one assistant turn:
 
 1. Print the item as markdown text: `**Q7 of 53**`, the stem (with any code block), then
-   every option on its own line, verbatim from the file.
-2. Call `AskUserQuestion` with a single question:
+   every option on its own line, verbatim from the file. English first, always.
+2. Right below it, print the study aid (see **Translation aid** below).
+3. Call `AskUserQuestion` with a single question:
    - `question`: the stem (trim to its essential sentences if very long — the full text
      is already printed above).
    - `header`: `Q7 of 53` style (max 12 chars).
@@ -79,6 +80,36 @@ recommended option and never hint at the answer in the label or description.
 - Vary the correct pair's position between items — it must not always sit first.
 
 Example for an item whose key is `B, D`: `A, D` / `B, C` / `B, D` / `C, E`.
+
+### Translation aid
+
+The user reads and answers in English; the pt-BR translation is only a help for learning
+vocabulary. Under the English item, print:
+
+```
+> 🇧🇷 **Tradução**
+> <stem traduzido para pt-BR>
+> A. <opção A traduzida>
+> B. <opção B traduzida>
+> ...
+>
+> 📚 **Vocabulário:** *word* = palavra · *phrase* = expressão · ...
+```
+
+- Translate the stem and every option faithfully, in the same order. Keep technical terms
+  in English (`tool_use`, `stop_reason`, `prompt caching`, `system prompt`, `subagent`,
+  API names, parameters, model names). Do not translate code blocks — write
+  `(código acima)` in their place.
+- The translation must not add, drop, or sharpen anything: no hint toward the answer, no
+  smoothing that makes a distractor obviously wrong. When an English word is ambiguous,
+  pick the neutral rendering.
+- **Vocabulário:** 3–5 general-English words or phrases from this item that a
+  pt-BR developer might not know (e.g. *throttle*, *stale*, *mitigate*, *upfront*,
+  *at scale*), each with its meaning in context. Skip technical terms and words that do
+  not matter for the item.
+- `AskUserQuestion` options stay in English (letter + English description).
+- If the user says `sem tradução` / `no translation`, stop printing the aid for the rest
+  of the run; `com tradução` turns it back on.
 
 ## Step 4 — Grade and explain (after **every** answer, before the next question)
 
